@@ -9,7 +9,7 @@ from tensorflow.keras.callbacks import EarlyStopping
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.utils.class_weight import compute_class_weight
 from sklearn.metrics import confusion_matrix, classification_report, f1_score
-from sklearn.decomposition import PCA # <-- ADDED PCA IMPORT
+from sklearn.decomposition import PCA 
 from config import CLASS_ORDER, RANDOM_STATE
 
 def build_ann(input_dim, task, activation):
@@ -57,7 +57,7 @@ def run_ann_validation_phase(train_df, val_df, features, name, activation):
     class_weight_dict = dict(enumerate(class_weights))
 
     print("\nTraining Classification ANN...")
-    clf_ann = build_ann(n_components, 'classification', activation) # <-- Changed to n_components
+    clf_ann = build_ann(n_components, 'classification', activation) 
     early_stop = EarlyStopping(monitor='val_loss', patience=10, restore_best_weights=True, verbose=1)
     
     history_clf = clf_ann.fit(
@@ -127,12 +127,12 @@ def run_ann_validation_phase(train_df, val_df, features, name, activation):
         "reg_mae": mae
     }
 
-def _ann_evaluate_and_report(clf, reg, scaler, pca, le, test_df, features, phase_name): # <-- Added pca to signature
+def _ann_evaluate_and_report(clf, reg, scaler, pca, le, test_df, features, phase_name): 
     print(f"\n{'='*70}\n{phase_name} — CONFUSION MATRIX\n{'='*70}")
     
     X_test_raw = test_df[features].apply(pd.to_numeric, errors='coerce').fillna(0)
     X_test_scaled = scaler.transform(X_test_raw)
-    X_test = np.asarray(pca.transform(X_test_scaled), dtype=np.float32) # <-- Apply PCA
+    X_test = np.asarray(pca.transform(X_test_scaled), dtype=np.float32) 
     
     y_true_clf = le.transform(test_df["fault_type"])
     y_pred_probs = clf.predict(X_test, verbose=0)
@@ -239,4 +239,4 @@ def run_ann_network_test(train_data, test_data, features, name, clf_act, reg_act
     reg = build_ann(n_components, 'regression', reg_act)
     reg.fit(X_tr_reg, y_tr_reg, epochs=125, batch_size=64, verbose=0)
     
-    return _ann_evaluate_and_report(clf, reg, scaler, pca, le, test_data, features, f"{phase_name} - {name}") # Passed pca
+    return _ann_evaluate_and_report(clf, reg, scaler, pca, le, test_data, features, f"{phase_name} - {name}") 
